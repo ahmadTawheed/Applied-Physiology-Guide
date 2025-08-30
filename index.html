@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دليل فسيولوجيا النبات التطبيقي للمهندس الزراعي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Earthy Greens and Neutrals -->
+    <!-- Application Structure Plan: The application is designed as a single-page interactive dashboard. It organizes the 16 topics from the source report into 5 logical, thematic sections: "Plant Life Essentials," "Growth & Development," "Energy & Metabolism," "Modern Tech & Resistance," and "Plant Movement." This structure avoids overwhelming the user with a long list. The main navigation consists of clickable cards for each theme. Clicking a card reveals its detailed content below, which is structured using collapsible accordions for each sub-topic. This allows users to get an overview and then drill down into specific areas of interest. This design was chosen for its superior usability and intuitive flow, making complex information easily accessible and digestible for agricultural engineers in the field. -->
+    <!-- Visualization & Content Choices: 
+    1. Water Transport (Transpiration): Report Info -> Transpiration rate over a day. Goal -> Show change over time. Viz -> Bar Chart (Chart.js). Interaction -> Tooltips on hover. Justification -> Visually demonstrates peak transpiration times, crucial for irrigation scheduling.
+    2. Growth Regulators (Apical Dominance): Report Info -> Effect of Auxins. Goal -> Organize and explain a biological process. Viz -> HTML/CSS diagram. Interaction -> Static visual aid. Justification -> A diagram is more intuitive than text for explaining the spatial concept of apical dominance and pruning.
+    3. Photosynthesis (C3 vs C4): Report Info -> Comparison between C3/C4 plants. Goal -> Compare attributes. Viz -> HTML Table. Interaction -> Static. Justification -> A table provides a clear, direct side-by-side comparison of key traits, essential for crop selection based on climate.
+    4. General Content: Report Info -> All other topics. Goal -> Inform and provide practical applications. Presentation -> Collapsible accordions with "Simplified Explanation" and "Practical Application" sections. Interaction -> Click to expand/collapse. Justification -> This chunking strategy makes dense information manageable and directly links theory to practice, which is the core goal for the target audience.
+    Library/Method -> Chart.js for charts, Vanilla JS for all interactions (card clicks, accordions), and Tailwind CSS for all styling and diagrams. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #FDFBF5;
+            color: #3f3f46;
+        }
+        .theme-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .theme-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-out;
+        }
+        .active-card {
+            border-color: #16a34a;
+            background-color: #f0fdf4;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 640px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-[#F8F7F2] text-gray-800">
+
+    <header class="bg-gradient-to-r from-green-700 to-green-800 text-white text-center py-12 px-4 shadow-lg">
+        <div class="max-w-4xl mx-auto">
+            <h1 class="text-4xl md:text-5xl font-bold mb-2">دليل فسيولوجيا النبات التطبيقي</h1>
+            <p class="text-lg md:text-xl text-green-200">من النظرية إلى التطبيق الحقلي للمهندس الزراعي</p>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 md:py-12">
+
+        <section id="dashboard" class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-2 text-green-800">أقسام الدليل الرئيسية</h2>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">اختر أحد الأقسام التالية لاستكشاف المفاهيم الفسيولوجية وتطبيقاتها العملية في الحقل.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mt-8">
+                <div class="theme-card cursor-pointer bg-white p-6 rounded-xl shadow-md border-2 border-transparent flex flex-col items-center justify-center text-center" data-target="content-essentials">
+                    <i class="fas fa-water text-4xl text-blue-500 mb-3"></i>
+                    <h3 class="text-xl font-bold text-gray-800">أساسيات حياة النبات</h3>
+                </div>
+                <div class="theme-card cursor-pointer bg-white p-6 rounded-xl shadow-md border-2 border-transparent flex flex-col items-center justify-center text-center" data-target="content-growth">
+                    <i class="fas fa-seedling text-4xl text-green-500 mb-3"></i>
+                    <h3 class="text-xl font-bold text-gray-800">النمو والتطور</h3>
+                </div>
+                <div class="theme-card cursor-pointer bg-white p-6 rounded-xl shadow-md border-2 border-transparent flex flex-col items-center justify-center text-center" data-target="content-metabolism">
+                    <i class="fas fa-atom text-4xl text-purple-500 mb-3"></i>
+                    <h3 class="text-xl font-bold text-gray-800">الطاقة والتمثيل الغذائي</h3>
+                </div>
+                <div class="theme-card cursor-pointer bg-white p-6 rounded-xl shadow-md border-2 border-transparent flex flex-col items-center justify-center text-center" data-target="content-tech">
+                    <i class="fas fa-microscope text-4xl text-red-500 mb-3"></i>
+                    <h3 class="text-xl font-bold text-gray-800">التقنيات والمقاومة</h3>
+                </div>
+                <div class="theme-card cursor-pointer bg-white p-6 rounded-xl shadow-md border-2 border-transparent flex flex-col items-center justify-center text-center" data-target="content-movement">
+                    <i class="fas fa-wind text-4xl text-yellow-500 mb-3"></i>
+                    <h3 class="text-xl font-bold text-gray-800">الحركة في النبات</h3>
+                </div>
+            </div>
+        </section>
+
+        <div id="content-container">
+            <section id="content-essentials" class="content-section hidden bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                 <div class="prose max-w-none text-right">
+                    <h2 class="text-3xl font-bold text-green-800 mb-4">أساسيات حياة النبات: الماء والغذاء</h2>
+                    <p class="text-lg text-gray-600 mb-6">هذا القسم يغطي العمليات الحيوية التي تضمن بقاء النبات، بدءًا من امتصاص الماء والعناصر الغذائية من التربة، ووصولًا إلى توزيعها داخل أجزاء النبات المختلفة. فهم هذه الأساسيات هو حجر الزاوية لإدارة الري والتسميد بكفاءة.</p>
+                </div>
+                
+                <div class="space-y-4 mt-6">
+                    <div class="accordion-item bg-gray-50 rounded-lg border border-gray-200">
+                        <button class="accordion-toggle w-full text-right p-4 font-semibold text-lg flex justify-between items-center">
+                            <span>انتقال الماء وآلياته (النتح)</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="p-4 border-t border-gray-200">
+                                <h4 class="font-bold text-green-700">شرح مبسط:</h4>
+                                <p>النتح هو عملية فقدان الماء على شكل بخار من أسطح النبات، خاصة من خلال الثغور في الأوراق. هذه العملية تخلق قوة شفط (الشد الناتج عن النتح) تسحب الماء من الجذور عبر الساق إلى الأوراق، مما يسمح بامتصاص مستمر للماء والعناصر الغذائية الذائبة فيه.</p>
+                                <h4 class="font-bold text-green-700 mt-4">التطبيق العملي للمهندس الزراعي:</h4>
+                                <ul class="list-disc list-inside space-y-2 mt-2">
+                                    <li><strong>تحديد مواعيد الري:</strong> فهم أن النتح يبلغ ذروته في منتصف النهار يعني أن النبات يحتاج إلى أكبر كمية من الماء في هذه الفترة. الري في الصباح الباكر يضمن توفر الماء عند الحاجة القصوى.</li>
+                                    <li><strong>استخدام مصدات الرياح:</strong> الرياح تزيد من معدل النتح، مما يسبب إجهادًا للنبات. زراعة مصدات الرياح حول الحقل تقلل من سرعة الرياح وتحافظ على رطوبة النبات.</li>
+                                    <li><strong>مضادات النتح:</strong> في ظروف الجفاف الشديد، يمكن رش مركبات كيميائية (مضادات النتح) على الأوراق لتقليل فقد الماء بشكل مؤقت.</li>
+                                    <li><strong>اختيار الأصناف المقاومة:</strong> بعض الأصناف لها تراكيب تشريحية (أوراق صغيرة، طبقة شمعية سميكة) تقلل من النتح، وهي مناسبة للمناطق الجافة.</li>
+                                </ul>
+                                <div class="mt-6">
+                                    <h4 class="font-bold text-center text-gray-700 mb-2">مثال توضيحي: معدل النتح خلال اليوم</h4>
+                                    <div class="chart-container">
+                                        <canvas id="transpirationChart"></canvas>
+                                    </div>
+                                    <p class="text-center text-sm text-gray-500 mt-2">يُظهر الرسم البياني كيف يزداد معدل النتح بشكل كبير خلال ساعات الظهيرة الحارة وينخفض ليلًا، مما يؤثر بشكل مباشر على احتياجات النبات المائية.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item bg-gray-50 rounded-lg border border-gray-200">
+                        <button class="accordion-toggle w-full text-right p-4 font-semibold text-lg flex justify-between items-center">
+                            <span>انتقال الغذاء المجهز (العصارة الناضجة)</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                             <div class="p-4 border-t border-gray-200">
+                                <h4 class="font-bold text-green-700">شرح مبسط:</h4>
+                                <p>بعد عملية البناء الضوئي في الأوراق، يتم نقل السكريات (الغذاء المجهز) عبر نسيج اللحاء إلى جميع أجزاء النبات التي تحتاجه للنمو أو التخزين، مثل الجذور، الثمار، والبذور. تُعرف هذه العملية بالنقل في اللحاء.</p>
+                                <h4 class="font-bold text-green-700 mt-4">التطبيق العملي للمهندس الزراعي:</h4>
+                                <ul class="list-disc list-inside space-y-2 mt-2">
+                                    <li><strong>تحجيم الثمار:</strong> فهم أن الثمار هي "مستهلك قوي" للغذاء يساعد في توجيه الممارسات الزراعية (مثل خف الثمار) لتركيز الغذاء على عدد أقل من الثمار لزيادة حجمها وجودتها.</li>
+                                    <li><strong>تأثير الحرارة والضوء:</strong> توفير ظروف مثالية من الضوء والحرارة يزيد من كفاءة البناء الضوئي وبالتالي يزيد من كمية الغذاء المتاح للنمو والإنتاج.</li>
+                                    <li><strong>تسميد البورون:</strong> نقص عنصر البورون يعيق نقل السكريات في اللحاء، مما يؤدي إلى تراكمها في الأوراق وموت الأنسجة. إضافته في برنامج التسميد ضروري.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item bg-gray-50 rounded-lg border border-gray-200">
+                        <button class="accordion-toggle w-full text-right p-4 font-semibold text-lg flex justify-between items-center">
+                            <span>التغذية المعدنية</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="p-4 border-t border-gray-200">
+                                <h4 class="font-bold text-green-700">شرح مبسط:</h4>
+                                <p>يحتاج النبات إلى مجموعة من العناصر المعدنية الأساسية التي يمتصها من التربة. تنقسم هذه العناصر إلى كبرى (مثل النيتروجين، الفوسفور، البوتاسيوم) وصغرى (مثل الحديد، الزنك). كل عنصر له دور حيوي محدد في عمليات النمو والتمثيل الغذائي.</p>
+                                <h4 class="font-bold text-green-700 mt-4">التطبيق العملي للمهندس الزراعي:</h4>
+                                <ul class="list-disc list-inside space-y-2 mt-2">
+                                    <li><strong>تشخيص أعراض النقص:</strong> معرفة دور كل عنصر وأعراض نقصه تساعد المهندس على تشخيص المشاكل في الحقل. مثلاً، اصفرار الأوراق السفلية غالبًا ما يدل على نقص النيتروجين.</li>
+                                    <li><strong>وضع برامج تسميد متوازنة:</strong> بناءً على تحليل التربة وأوراق النبات، يمكن تصميم برنامج تسميد يوفر جميع العناصر بالكميات والتوقيت المناسب لاحتياجات المحصول.</li>
+                                    <li><strong>التحكم في حموضة التربة (pH):</strong> حموضة التربة تؤثر بشكل مباشر على مدى توفر العناصر الغذائية للنبات. ضبط الـ pH هو خطوة أساسية لضمان كفاءة امتصاص الأسمدة.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="content-growth" class="content-section hidden bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                <div class="prose max-w-none text-right">
+                    <h2 class="text-3xl font-bold text-green-800 mb-4">النمو والتطور: الهرمونات ودورة الحياة</h2>
+                    <p class="text-lg text-gray-600 mb-6">يستكشف هذا القسم القوى الداخلية التي تتحكم في نمو النبات، من استطالة الخلايا إلى تكوين الأزهار والثمار. منظمات النمو (الهرمونات النباتية) هي المفتاح لتوجيه نمو المحصول لتحقيق أهداف إنتاجية محددة، مثل زيادة التجذير أو التحكم في النضج.</p>
+                </div>
+                <div class="space-y-4 mt-6">
+                     <div class="accordion-item bg-gray-50 rounded-lg border border-gray-200">
+                        <button class="accordion-toggle w-full text-right p-4 font-semibold text-lg flex justify-between items-center">
+                            <span>منظمات النمو (الهرمونات النباتية)</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="p-4 border-t border-gray-200">
+                                <h4 class="font-bold text-green-700">شرح مبسط:</h4>
+                                <p>هي مركبات كيميائية ينتجها النبات بكميات ضئيلة جدًا لتنظيم عملياته الفسيولوجية المختلفة مثل انقسام الخلايا واستطالتها، والسيادة القمية، وتكوين الجذور، ونضج الثمار. أهمها الأوكسينات، الجبريلينات، السيتوكينينات، الإيثيلين، وحامض الأبسيسك.</p>
+                                <h4 class="font-bold text-green-700 mt-4">التطبيق العملي للمهندس الزراعي:</h4>
+                                <ul class="list-disc list-inside space-y-2 mt-2">
+                                    <li><strong>الأوكسينات:</strong> تستخدم في تجذير العقل، ومنع تساقط الثمار قبل النضج، وفي إنتاج الثمار البكرية (بدون بذور).</li>
+                                    <li><strong>الجبريلينات:</strong> تستخدم لكسر سكون البذور، وزيادة حجم حبات العنب، وتحفيز استطالة السيقان في بعض المحاصيل.</li>
+                                    <li><strong>السيتوكينينات:</strong> تستخدم في زراعة الأنسجة لتشجيع انقسام الخلايا، وتأخير شيخوخة الأوراق في الخضروات الورقية بعد الحصاد.</li>
+                                     <li><strong>الإيثيلين:</strong> يستخدم لتسريع إنضاج الثمار مثل الموز والطماطم بعد القطف (باستخدام مركبات تطلق الإيثيلين مثل الإثيريل).</li>
+                                </ul>
+                                <div class="mt-6 p-4 border rounded-lg bg-green-50">
+                                    <h4 class="font-bold text-center text-gray-700 mb-4">رسم توضيحي: ظاهرة السيادة القمية وتأثير التقليم</h4>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-center">
+                                        <div>
+                                            <p class="font-semibold mb-2">1. قبل التقليم (سيادة قمية)</p>
+                                            <div class="relative w-24 h-48 mx-auto border-4 border-yellow-800 bg-yellow-600 rounded-t-md flex items-start justify-center pt-2">
+                                                <div class="w-4 h-4 bg-green-600 rounded-full absolute -top-2"></div>
+                                                <p class="text-xs text-white transform -rotate-90 absolute -left-10 top-16">نمو رأسي قوي</p>
+                                                <div class="w-10 h-2 bg-yellow-800 absolute top-12 left-1/2 transform -translate-x-1/2 opacity-50"></div>
+                                                 <div class="w-10 h-2 bg-yellow-800 absolute top-20 left-1/2 transform -translate-x-1/2 opacity-50"></div>
+                                                <p class="text-xs text-white transform -rotate-90 absolute -right-12 top-16">براعم جانبية كامنة</p>
+                                            </div>
+                                            <p class="text-sm mt-2 text-gray-600">الأوكسين المُنتج في القمة النامية يمنع نمو البراعم الجانبية.</p>
+                                        </div>
+                                        <div>
+                                            <p class="font-semibold mb-2">2. بعد التقليم (إزالة السيادة)</p>
+                                             <div class="relative w-24 h-48 mx-auto">
+                                                <div class="w-full h-40 border-4 border-yellow-800 bg-yellow-600 rounded-t-md mt-8"></div>
+                                                <div class="w-12 h-2 bg-green-600 absolute top-12 -left-8 transform rotate-45"></div>
+                                                <div class="w-12 h-2 bg-green-600 absolute top-12 -right-8 transform -rotate-45"></div>
+                                                <div class="w-12 h-2 bg-green-600 absolute top-20 -left-8 transform rotate-45"></div>
+                                                 <div class="w-12 h-2 bg-green-600 absolute top-20 -right-8 transform -rotate-45"></div>
+                                                <p class="text-xs text-green-700 absolute top-6 left-0 right-0">نمو جانبي نشط</p>
+                                            </div>
+                                            <p class="text-sm mt-2 text-gray-600">إزالة القمة النامية (مصدر الأوكسين) تسمح للبراعم الجانبية بالنمو، مما يعطي شكلاً شجيرياً.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item bg-gray-50 rounded-lg border border-gray-200">
+                        <button class="accordion-toggle w-full text-right p-4 font-semibold text-lg flex justify-between items-center">
+                            <span>فسيولوجيا الإزهار (التوقيت الضوئي والارتباع)</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="p-4 border-t border-gray-200">
+                                <h4 class="font-bold text-green-700">شرح مبسط:</h4>
+                                <p>الإزهار ليس عملية عشوائية، بل يتم التحكم فيها بدقة بواسطة عوامل بيئية. <strong>التوقيت الضوئي</strong> هو استجابة النبات لطول النهار والليل (نباتات نهار طويل، نهار قصير، محايدة). <strong>الارتباع</strong> هو حاجة بعض النباتات للتعرض لفترة من البرودة لتحفيز الإزهار.</p>
+                                <h4 class="font-bold text-green-700 mt-4">التطبيق العملي للمهندس الزراعي:</h4>
+                                <ul class="list-disc list-inside space-y-2 mt-2">
+                                    <li><strong>اختيار مواعيد الزراعة:</strong> زراعة محصول في الموعد الصحيح يضمن تعرضه لطول النهار المناسب لإزهاره. زراعة نبات نهار قصير في الصيف (نهار طويل) قد يؤدي إلى فشل الإزهار.</li>
+                                    <li><strong>التحكم في الإضاءة بالصوب الزراعية:</strong> يمكن للمزارعين التحكم في الإزهار صناعياً عن طريق التحكم في فترات الإضاءة والإظلام لإنتاج المحاصيل في غير موسمها.</li>
+                                    <li><strong>اختيار الأصناف المناسبة للمنطقة:</strong> يجب اختيار أصناف القمح التي تتوافق احتياجاتها من البرودة (الارتباع) مع مناخ المنطقة لضمان تكوين السنابل.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="content-metabolism" class="content-section hidden bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                <div class="prose max-w-none text-right">
+                    <h2 class="text-3xl font-bold text-green-800 mb-4">الطاقة والتمثيل الغذائي: محركات الحياة</h2>
+                    <p class="text-lg text-gray-600 mb-6">هذا المحور يركز على كيفية إنتاج النبات للطاقة واستهلاكها. عملية البناء الضوئي هي مصنع الغذاء، بينما عملية التنفس هي محرك إطلاق الطاقة من هذا الغذاء. فهم هذه العمليات يساعد في تعظيم إنتاجية المحاصيل وتحسين جودة التخزين بعد الحصاد.</p>
+                </div>
+                 <div class="space-y-4 mt-6">
+                     <div class="accordion-item bg-gray-50 rounded-lg border border-gray-200">
+                        <button class="accordion-toggle w-full text-right p-4 font-semibold text-lg flex justify-between items-center">
+                            <span>البناء الضوئي</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="p-4 border-t border-gray-200">
+                                <h4 class="font-bold text-green-700">شرح مبسط:</h4>
+                                <p>هي العملية التي يستخدم فيها النبات الطاقة الضوئية لتحويل ثاني أكسيد الكربون والماء إلى سكريات (طاقة كيميائية) وأكسجين. هذه العملية هي أساس الحياة على الأرض ومصدر الكتلة الحيوية للمحاصيل.</p>
+                                <h4 class="font-bold text-green-700 mt-4">التطبيق العملي للمهندس الزراعي:</h4>
+                                <ul class="list-disc list-inside space-y-2 mt-2">
+                                    <li><strong>إدارة المسافات بين النباتات:</strong> ضمان مسافات زراعة مثالية يمنع تظليل النباتات لبعضها البعض، مما يسمح لأكبر قدر من الأوراق بالتعرض للضوء.</li>
+                                    <li><strong>التسميد النيتروجيني والمغنيسيوم:</strong> هذان العنصران ضروريان لتكوين الكلوروفيل، الصبغة المسؤولة عن امتصاص الضوء. نقصهما يقلل من كفاءة البناء الضوئي.</li>
+                                    <li><strong>مكافحة الحشائش:</strong> تتنافس الحشائش مع المحصول على الضوء والماء والعناصر، مما يقلل من معدل البناء الضوئي للمحصول الرئيسي.</li>
+                                </ul>
+                                <div class="mt-6 overflow-x-auto">
+                                <h4 class="font-bold text-center text-gray-700 mb-4">مقارنة بين نباتات C3 و C4</h4>
+                                    <table class="w-full text-sm text-left text-gray-500">
+                                        <thead class="text-xs text-gray-700 uppercase bg-green-100">
+                                            <tr>
+                                                <th scope="col" class="px-6 py-3 text-right">الخاصية</th>
+                                                <th scope="col" class="px-6 py-3 text-right">نباتات C3 (مثل القمح والأرز)</th>
+                                                <th scope="col" class="px-6 py-3 text-right">نباتات C4 (مثل الذرة وقصب السكر)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr class="bg-white border-b">
+                                                <td class="px-6 py-4 text-right font-medium text-gray-900">كفاءة البناء الضوئي</td>
+                                                <td class="px-6 py-4 text-right">أقل، خاصة في الحرارة العالية</td>
+                                                <td class="px-6 py-4 text-right">أعلى، خاصة في الحرارة العالية والإضاءة الشديدة</td>
+                                            </tr>
+                                            <tr class="bg-green-50 border-b">
+                                                <td class="px-6 py-4 text-right font-medium text-gray-900">التنفس الضوئي</td>
+                                                <td class="px-6 py-4 text-right">معدل مرتفع (يهدر الطاقة)</td>
+                                                <td class="px-6 py-4 text-right">منخفض جدًا أو منعدم</td>
+                                            </tr>
+                                            <tr class="bg-white border-b">
+                                                <td class="px-6 py-4 text-right font-medium text-gray-900">احتياجات مائية</td>
+                                                <td class="px-6 py-4 text-right">أعلى (كفاءة استخدام الماء أقل)</td>
+                                                <td class="px-6 py-4 text-right">أقل (كفاءة استخدام الماء أعلى)</td>
+                                            </tr>
+                                            <tr class="bg-green-50">
+                                                <td class="px-6 py-4 text-right font-medium text-gray-900">البيئة المثلى</td>
+                                                <td class="px-6 py-4 text-right">المناطق المعتدلة والباردة</td>
+                                                <td class="px-6 py-4 text-right">المناطق الحارة والاستوائية</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="accordion-item bg-gray-50 rounded-lg border border-gray-200">
+                        <button class="accordion-toggle w-full text-right p-4 font-semibold text-lg flex justify-between items-center">
+                            <span>التنفس</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="p-4 border-t border-gray-200">
+                                <h4 class="font-bold text-green-700">شرح مبسط:</h4>
+                                <p>هي عملية "حرق" السكريات التي تم إنتاجها في البناء الضوئي لإطلاق الطاقة اللازمة لجميع الأنشطة الحيوية الأخرى في النبات. تحدث هذه العملية في جميع الخلايا الحية ليلاً ونهاراً.</p>
+                                <h4 class="font-bold text-green-700 mt-4">التطبيق العملي للمهندس الزراعي:</h4>
+                                <ul class="list-disc list-inside space-y-2 mt-2">
+                                    <li><strong>تخزين المحاصيل:</strong> خفض درجة الحرارة وتقليل نسبة الأكسجين في المخازن (التخزين المبرد والمتحكم في الجو) يبطئ من معدل التنفس، مما يقلل من استهلاك الغذاء المخزن ويحافظ على جودة الثمار لفترة أطول.</li>
+                                    <li><strong>تهوية التربة:</strong> التربة المكتومة تمنع وصول الأكسجين للجذور، مما يجبرها على التنفس اللاهوائي الذي ينتج طاقة أقل ومواد سامة. ضمان تهوية جيدة للتربة ضروري لصحة الجذور.</li>
+                                    <li><strong>العلاقة بالإنتاجية:</strong> صافي الإنتاج = (ما ينتجه البناء الضوئي) - (ما يستهلكه التنفس). أي عامل يزيد من التنفس بشكل غير ضروري (مثل الحرارة المرتفعة ليلاً) يقلل من صافي الربح من الكتلة الحيوية.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+             <section id="content-tech" class="content-section hidden bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                <div class="prose max-w-none text-right">
+                    <h2 class="text-3xl font-bold text-green-800 mb-4">التقنيات الحديثة ومقاومة الإجهاد</h2>
+                    <p class="text-lg text-gray-600 mb-6">يتناول هذا القسم التقنيات المتقدمة مثل زراعة الأنسجة والهندسة الوراثية، بالإضافة إلى فهم كيفية استجابة النباتات للظروف البيئية القاسية (الإجهادات). هذه المعرفة تمكن المهندس من استخدام أدوات مبتكرة لتحسين الأصناف وحماية المحاصيل من المخاطر البيئية.</p>
+                </div>
+                <div class="space-y-4 mt-6">
+                     <div class="accordion-item bg-gray-50 rounded-lg border border-gray-200">
+                        <button class="accordion-toggle w-full text-right p-4 font-semibold text-lg flex justify-between items-center">
+                            <span>زراعة الأنسجة</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="p-4 border-t border-gray-200">
+                                <h4 class="font-bold text-green-700">شرح مبسط:</h4>
+                                <p>هي تقنية لزراعة أجزاء صغيرة جدًا من النبات (خلايا، أنسجة، أعضاء) في بيئة غذائية معقمة ومتحكم فيها لإنتاج نباتات كاملة. تعتمد على خاصية "القدرة الكلية" للخلية النباتية، أي أن كل خلية لديها القدرة على تكوين نبات كامل.</p>
+                                <h4 class="font-bold text-green-700 mt-4">التطبيق العملي للمهندس الزراعي:</h4>
+                                <ul class="list-disc list-inside space-y-2 mt-2">
+                                    <li><strong>الإكثار الدقيق:</strong> إنتاج أعداد هائلة من النباتات المتطابقة وراثياً من نبات أم واحد مرغوب الصفات (مثل نخيل التمر أو الموز).</li>
+                                    <li><strong>إنتاج نباتات خالية من الأمراض:</strong> يمكن زراعة القمم النامية (الميريستيم) لإنتاج نباتات خالية من الفيروسات، وهو أمر بالغ الأهمية في محاصيل مثل البطاطس والفراولة.</li>
+                                    <li><strong>حفظ الأصول الوراثية:</strong> تستخدم لحفظ سلالات النباتات النادرة أو المهددة بالانقراض في بنوك الجينات.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                     <div class="accordion-item bg-gray-50 rounded-lg border border-gray-200">
+                        <button class="accordion-toggle w-full text-right p-4 font-semibold text-lg flex justify-between items-center">
+                            <span>مقاومة الإجهادات البيئية</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="p-4 border-t border-gray-200">
+                                <h4 class="font-bold text-green-700">شرح مبسط:</h4>
+                                <p>الإجهاد البيئي هو أي عامل خارجي يؤثر سلبًا على نمو النبات وإنتاجيته، مثل الجفاف، الملوحة، الحرارة العالية، الصقيع. تمتلك النباتات آليات فسيولوجية وكيميائية حيوية لمقاومة هذه الإجهادات بدرجات متفاوتة.</p>
+                                <h4 class="font-bold text-green-700 mt-4">التطبيق العملي للمهندس الزراعي:</h4>
+                                <ul class="list-disc list-inside space-y-2 mt-2">
+                                    <li><strong>اختيار الأصناف المتحملة:</strong> زراعة أصناف تم استنباطها لتحمل ظروف الملوحة أو الجفاف السائدة في المنطقة.</li>
+                                    <li><strong>إدارة الري:</strong> في التربة الملحية، يتطلب الأمر استخدام تقنيات ري (مثل الري بالتنقيط) وإضافة كميات مياه إضافية (غسيل الأملاح) لمنع تراكم الأملاح حول الجذور.</li>
+                                    <li><strong>استخدام محسنات التربة:</strong> إضافة المواد العضوية للتربة تحسن من قدرتها على الاحتفاظ بالماء وتخفف من إجهاد الجفاف.</li>
+                                    <li><strong>الحماية من الصقيع:</strong> استخدام أساليب مثل الري بالرش أثناء ليالي الصقيع أو تغطية النباتات لحمايتها من أضرار التجمد.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="content-movement" class="content-section hidden bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                <div class="prose max-w-none text-right">
+                    <h2 class="text-3xl font-bold text-green-800 mb-4">الحركة في النبات</h2>
+                     <p class="text-lg text-gray-600 mb-6">على الرغم من أنها ثابتة في مكانها، إلا أن النباتات تظهر أنواعًا مختلفة من الحركة استجابةً للمؤثرات البيئية. هذه الحركات، مثل الانتحاء نحو الضوء، ضرورية لبقاء النبات وتكيفه مع بيئته. فهم هذه الاستجابات يساعد في تفسير سلوك النبات في الحقل.</p>
+                </div>
+                <div class="space-y-4 mt-6">
+                    <div class="accordion-item bg-gray-50 rounded-lg border border-gray-200">
+                        <button class="accordion-toggle w-full text-right p-4 font-semibold text-lg flex justify-between items-center">
+                            <span>الحركة الانتحائية</span>
+                            <i class="fas fa-chevron-down transition-transform"></i>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="p-4 border-t border-gray-200">
+                                <h4 class="font-bold text-green-700">شرح مبسط:</h4>
+                                <p>هي حركة نمو موجهة استجابة لمؤثر خارجي. <strong>الانتحاء الضوئي</strong> هو نمو الساق نحو الضوء لزيادة كفاءة البناء الضوئي. <strong>الانتحاء الأرضي</strong> هو نمو الجذور لأسفل (بفعل الجاذبية) لتثبيت النبات والبحث عن الماء.</p>
+                                <h4 class="font-bold text-green-700 mt-4">التطبيق العملي للمهندس الزراعي:</h4>
+                                <ul class="list-disc list-inside space-y-2 mt-2">
+                                    <li><strong>تفسير ميل النباتات:</strong> ميل النباتات المزروعة على حواف الحقل نحو الخارج هو مثال واضح على الانتحاء الضوئي بحثًا عن إضاءة أفضل.</li>
+                                    <li><strong>أهمية إعداد التربة:</strong> تفكيك التربة وتجهيزها جيدًا يسهل على الجذور النمو لأسفل (الانتحاء الأرضي) والانتشار بحرية، مما يؤدي إلى نبات قوي ومثبت جيدًا.</li>
+                                    <li><strong>استخدام الأوكسينات كمبيدات حشائش:</strong> بعض مبيدات الحشائش الانتقائية هي عبارة عن أوكسينات صناعية بتركيزات عالية جدًا. عند رشها على الحشائش عريضة الأوراق، فإنها تسبب نموًا غير متحكم فيه وسريعًا يؤدي إلى موت الحشيشة، بينما لا تتأثر المحاصيل النجيلية.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-4 py-8 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0">
+                <h3 class="text-xl font-bold">دليل فسيولوجيا النبات</h3>
+                <p class="text-gray-400">تبسيط العلوم لخدمة الزراعة.</p>
+            </div>
+            <div class="flex space-x-4 space-x-reverse mb-4 md:mb-0">
+                <a href="https://www.facebook.com/profile.php?id=61579471070182&mibextid=ZbWKwL" class="text-gray-400 hover:text-white transition-colors"><i class="fab fa-facebook-f text-2xl"></i></a>
+                <a href="https://www.linkedin.com/in/ahmed-tawheed-165335252?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app" class="text-gray-400 hover:text-white transition-colors"><i class="fab fa-linkedin-in text-2xl"></i></a>
+                <a href="https://wa.me/201501021670" class="text-gray-400 hover:text-white transition-colors"><i class="fab fa-whatsapp text-2xl"></i></a>
+            </div>
+            <div class="text-center md:text-right text-gray-400">
+                <p>&copy; 2025 كل الحقوق محفوظة.</p>
+                <p>Made by Ahmad Tawheed</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeCards = document.querySelectorAll('.theme-card');
+            const contentSections = document.querySelectorAll('.content-section');
+            const accordionToggles = document.querySelectorAll('.accordion-toggle');
+            let transpirationChartInstance = null;
+
+            themeCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    const targetId = card.dataset.target;
+                    
+                    themeCards.forEach(c => c.classList.remove('active-card'));
+                    card.classList.add('active-card');
+
+                    contentSections.forEach(section => {
+                        if (section.id === targetId) {
+                            section.classList.remove('hidden');
+                        } else {
+                            section.classList.add('hidden');
+                        }
+                    });
+
+                    if (targetId === 'content-essentials') {
+                        renderTranspirationChart();
+                    }
+                });
+            });
+
+            accordionToggles.forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const content = toggle.nextElementSibling;
+                    const icon = toggle.querySelector('i');
+                    
+                    toggle.parentElement.classList.toggle('open');
+                    icon.classList.toggle('rotate-180');
+
+                    if (content.style.maxHeight) {
+                        content.style.maxHeight = null;
+                    } else {
+                        content.style.maxHeight = content.scrollHeight + "px";
+                    }
+                });
+            });
+            
+            function renderTranspirationChart() {
+                const ctx = document.getElementById('transpirationChart');
+                if (!ctx) return;
+                if (transpirationChartInstance) {
+                   transpirationChartInstance.destroy();
+                }
+                
+                transpirationChartInstance = new Chart(ctx.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['الفجر', 'الصباح', 'الظهيرة', 'العصر', 'المساء', 'الليل'],
+                        datasets: [{
+                            label: 'معدل النتح النسبي',
+                            data: [1, 5, 10, 7, 2, 0.5],
+                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 1,
+                            borderRadius: 5
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'معدل فقد الماء'
+                                }
+                            },
+                            x: {
+                                title: {
+                                    display: true,
+                                    text: 'الوقت خلال اليوم'
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y;
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+</body>
+</html>
